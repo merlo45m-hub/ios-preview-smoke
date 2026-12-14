@@ -1,0 +1,163 @@
+name: iOS Preview Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: Mini-Xcode build id
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+  WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+  WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show environment
+        run: |
+          set -euo pipefail
+          echo "build_id=${{ inputs.build_id }}"
+          sw_vers
+          xcodebuild -version
+
+      - name: Detect project
+        id: detect
+        run: |
+          set -euo pipefail
+          if [ -f project.godot ]; then
+            echo "kind=godot" >> "$GITHUB_OUTPUT"
+          elif compgen -G "*.xcworkspace" > /dev/null; then
+            echo "kind=xcode" >> "$GITHUB_OUTPUT"
+          elif compgen -G "*.xcodeproj" > /dev/null; then
+            echo "kind=xcode" >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require a project
+        if: steps.detect.outputs.kind == 'none'
+        run: |
+          set -euo pipefail
+          echo "No .xcodeproj, .xcworkspace, or project.godot found at the repository root." >&2
+          exit 1
+
+      - name: Install Godot
+        if: steps.detect.outputs.kind == 'godot'
+        run: |
+          set -euo pipefail
+          if ! command -v godot >/dev/null 2>&1; then
+            brew update
+            brew install godot
+          fi
+          godot --version
+
+      - name: Build iOS simulator app
+        id: build
+        env:
+          LOG_FILE: ${{ runner.temp }}/build.log
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP"
+          : > "$LOG_FILE"
+          DERIVED="$RUNNER_TEMP/derived"
+          mkdir -p "$DERIVED"
+
+          if [ "${{ steps.detect.outputs.kind }}" = "godot" ]; then
+            if [ ! -f export_presets.cfg ]; then
+              echo "No export_presets.cfg; add an iOS export preset before running." >&2
+              exit 1
+            fi
+            OUT="$RUNNER_TEMP/godot_export"
+            mkdir -p "$OUT"
+            godot --headless --export-release "iOS" "$OUT/MyApp.xcodeproj" 2>&1 | tee -a "$LOG_FILE"
+            XCODE_PROJECT=$(find "$OUT" -type d -name '*.xcodeproj' | head -n1)
+            if [ -z "$XCODE_PROJECT" ]; then
+              echo "Godot did not produce an Xcode project." >&2
+              exit 1
+            fi
+            SCHEME=$(basename "$XCODE_PROJECT" .xcodeproj)
+          else
+            WORKSPACE=$(ls -1 *.xcworkspace 2>/dev/null | head -n1 || true)
+            PROJECT=$(ls -1 *.xcodeproj 2>/dev/null | head -n1 || true)
+            if [ -n "$WORKSPACE" ]; then
+              CONFIG=(-workspace "$WORKSPACE")
+            else
+              CONFIG=(-project "$PROJECT")
+            fi
+            SCHEME=$(xcodebuild -list "${CONFIG[@]}" | awk '/Schemes:/{flag=1; next} /Targets:/{flag=0} flag && NF {print $1; exit}')
+            if [ -z "$SCHEME" ]; then
+              echo "Could not determine an Xcode scheme. Add a scheme or customize this workflow." >&2
+              exit 1
+            fi
+            xcodebuild "${CONFIG[@]}" -scheme "$SCHEME" -sdk iphonesimulator -configuration Debug -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a "$LOG_FILE"
+          fi
+
+          APP=$(find "$DERIVED/Build/Products" -type d -name '*.app' | head -n1)
+          if [ -z "$APP" ]; then
+            echo "xcodebuild did not produce a .app bundle." >&2
+            exit 1
+          fi
+          ZIP="$RUNNER_TEMP/ios_app.zip"
+          cd "$(dirname "$APP")"
+          zip -r "$ZIP" "$(basename "$APP")"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "Built $APP"
+
+      - name: Upload to Appetize
+        id: appetize
+        env:
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: |
+          set -euo pipefail
+          response=$(curl -fsS -X POST https://api.appetize.io/v1/apps \
+            -H "X-API-KEY: $APPETIZE_API_TOKEN" \
+            -F "file=@$ZIP" \
+            -F "platform=ios")
+          public_key=$(printf '%s' "$response" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("publicKey") or d.get("key") or "")')
+          if [ -z "$public_key" ]; then
+            echo "Appetize did not return a public key: $response" >&2
+            exit 1
+          fi
+          echo "public_key=$public_key" >> "$GITHUB_OUTPUT"
+
+      - name: Notify Mini-Xcode
+        if: always()
+        env:
+          BUILD_ID: ${{ inputs.build_id }}
+          JOB_STATUS: ${{ job.status }}
+          PUBLIC_KEY: ${{ steps.appetize.outputs.public_key }}
+          LOG_FILE: ${{ runner.temp }}/build.log
+        run: |
+          set -euo pipefail
+          if [ "$JOB_STATUS" = "success" ] && [ -n "$PUBLIC_KEY" ]; then
+            STATUS=success
+          else
+            STATUS=failed
+          fi
+          LOG_TAIL=$(tail -c 200000 "$LOG_FILE" 2>/dev/null || true)
+          PAYLOAD=$(BUILD_ID="$BUILD_ID" STATUS="$STATUS" PUBLIC_KEY="$PUBLIC_KEY" LOG_TAIL="$LOG_TAIL" COMMIT="${{ github.sha }}" python3 - <<'PY'
+          import json, os
+          print(json.dumps({
+              "build_id": os.environ["BUILD_ID"],
+              "status": os.environ["STATUS"],
+              "commit_sha": os.environ.get("COMMIT", ""),
+              "preview_key": os.environ.get("PUBLIC_KEY", ""),
+              "logs": os.environ.get("LOG_TAIL", ""),
+          }))
+          PY
+          )
+          curl -fsS -X POST "$WEBHOOK_URL" \
+            -H "X-Webhook-Secret: $WEBHOOK_SECRET" \
+            -H "Content-Type: application/json" \
+            --data "$PAYLOAD"

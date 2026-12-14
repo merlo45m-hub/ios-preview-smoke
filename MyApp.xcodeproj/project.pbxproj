@@ -1,0 +1,57 @@
+// !$*UTF8$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		111111111111111111111111 /* MyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222222222222222222222222 /* MyApp.swift */;};
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		222222222222222222222222 /* MyApp.swift */ = {isa = PBXFileReference; path = MyApp.swift; sourceTree = "<group>";};
+		333333333333333333333333 /* MyApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyApp.app; sourceTree = BUILT_PRODUCTS_DIR;};
+		444444444444444444444444 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.info.plist; path = Info.plist; sourceTree = "<group>";};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		555555555555555555555555 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 21; files = (); runOnlyForDeploymentPostprocessing = 0;};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		888888888888888888888888 = {isa = PBXGroup; children = (222222222222222222222222 /* MyApp.swift */, 444444444444444444444444 /* Info.plist */); path = MyApp; sourceTree = "<group>";};
+		999999999999999999999999 = {isa = PBXGroup; children = (888888888888888888888888); sourceTree = "<group>";};
+		AAAAAAAAAAAAAAAAAAAAAAAA = {isa = PBXGroup; children = (999999999999999999999999, 333333333333333333333333 /* MyApp.app */); sourceTree = "<group>";};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BBBBBBBBBBBBBBBBBBBBBBBB /* MyApp */ = {isa = PBXNativeTarget; buildConfigurationList = DDDDDDDDDDDDDDDDDDDDDDDDDD /* Build configuration list for PBXNativeTarget MyApp */; buildPhases = (555555555555555555555555 /* Frameworks */, 666666666666666666666666 /* Sources */, 777777777777777777777777 /* Resources */); buildRules = (); dependencies = (); name = MyApp; productName = MyApp; productReference = 333333333333333333333333 /* MyApp.app */; productType = "com.apple.product-type.application";};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AAAAAAAAAAAAAAAAAAAAAAAA /* Project object */ = {isa = PBXProject; attributes = {CreateIntermediateGroups = YES; HasMergedBuildConfiguration = YES;}; buildConfigurationList = CCCCCCCCCCCCCCCCCCCCCCCCCC /* Build configuration list for PBXProject */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = AAAAAAAAAAAAAAAAAAAAAAAAAA; productRefGroup = AAAAAAAAAAAAAAAAAAAAAAAAAA; projectDirPath = ""; projectRoot = ""; targets = (BBBBBBBBBBBBBBBBBBBBBBBB);};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		777777777777777777777777 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 21; files = (); runOnlyForDeploymentPostprocessing = 0;};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		666666666666666666666666 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 21; files = (111111111111111111111111 /* MyApp.swift in Sources */); runOnlyForDeploymentPostprocessing = 0;};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1E1E1E1E1E1E1E1E1E1E1E1E /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MyApp/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.example.mintest; PRODUCT_NAME = $(TARGET_NAME); SWIFT_VERSION = 5.0;}; name = Debug;};
+		2E2E2E2E2E2E2E2E2E2E2E2E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MyApp/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.example.mintest; PRODUCT_NAME = $(TARGET_NAME); SWIFT_VERSION = 5.0;}; name = Release;};
+		3E3E3E3E3E3E3E3E3E3E3E3E /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MyApp/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.example.mintest; PRODUCT_NAME = $(TARGET_NAME); SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1;}; name = Debug;};
+		4E4E4E4E4E4E4E4E4E4E4E4E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGNING_ALLOWED = NO; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MyApp/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.example.mintest; PRODUCT_NAME = $(TARGET_NAME); SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1;}; name = Release;};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CCCCCCCCCCCCCCCCCCCCCCCC /* Build configuration list for PBXProject MyApp */ = {isa = XCConfigurationList; buildConfigurations = (1E1E1E1E1E1E1E1E1E1E1E1E, 2E2E2E2E2E2E2E2E2E2E2E2E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		DDDDDDDDDDDDDDDDDDDDDDDD /* Build configuration list for PBXNativeTarget MyApp */ = {isa = XCConfigurationList; buildConfigurations = (3E3E3E3E3E3E3E3E3E3E3E3E, 4E4E4E4E4E4E4E4E4E4E4E4E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+/* End XCConfigurationList section */
+	};
+	rootObject = AAAAAAAAAAAAAAAAAAAAAAAAAA /* Project object */;
+}
