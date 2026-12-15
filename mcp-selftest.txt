@@ -1,1 +1,0 @@
-hello from termux-vps mcp github scope
